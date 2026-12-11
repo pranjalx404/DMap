@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DMap v1 — Disease Mapper &amp; Epidemiological Simulator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="brand-group">
+      <div class="logo">DMap </div>
+      <span class="disclaimer-pill" title="Educational and exploratory mechanistic forecast only — not clinical or real-time medical guidance.">
+        Deterministic Mechanistic Forecast · No LLM/ML
+      </span>
+    </div>
+    <div id="engineStatus" class="status-badge">Connecting to C++ engine...</div>
+  </header>
+
+  <div class="container">
+    <!-- Left Control Sidebar -->
+    <aside class="sidebar">
+      <div class="section-title">1. Disease Profile</div>
+      <div class="field">
+        <label for="diseasePreset">Disease Preset (15 Known + Custom)</label>
+        <select id="diseasePreset"></select>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="inputPathogen">Pathogen Type</label>
+          <select id="inputPathogen">
+            <option value="virus">Virus</option>
+            <option value="bacteria">Bacteria</option>
+            <option value="parasite">Parasite</option>
+            <option value="fungus">Fungus</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="inputTransmission">Transmission</label>
+          <select id="inputTransmission">
+            <option value="airborne">Airborne</option>
+            <option value="droplet">Droplet</option>
+            <option value="waterborne">Waterborne</option>
+            <option value="vector_borne">Vector-borne</option>
+            <option value="bodily_fluids">Bodily Fluids</option>
+            <option value="contact">Direct Contact</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="label-row">
+          <label for="inputR0">Basic Reproduction (R₀)</label>
+          <span id="valR0" class="badge">2.8</span>
+        </div>
+        <input type="range" id="inputR0" min="0.5" max="18" step="0.1" value="2.8">
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <div class="label-row">
+            <label for="inputIncubation">Incubation (d)</label>
+            <span id="valIncubation" class="badge">5.2</span>
+          </div>
+          <input type="range" id="inputIncubation" min="1" max="21" step="0.5" value="5.2">
+        </div>
+        <div class="field">
+          <div class="label-row">
+            <label for="inputInfectious">Infectious (d)</label>
+            <span id="valInfectious" class="badge">7.0</span>
+          </div>
+          <input type="range" id="inputInfectious" min="1" max="21" step="0.5" value="7.0">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <div class="label-row">
+            <label for="inputCfr">Base CFR %</label>
+            <span id="valCfr" class="badge">1.8%</span>
+          </div>
+          <input type="range" id="inputCfr" min="0" max="75" step="0.1" value="1.8">
+        </div>
+        <div class="field">
+          <div class="label-row">
+            <label for="inputSevere">Severe Rate %</label>
+            <span id="valSevere" class="badge">12%</span>
+          </div>
+          <input type="range" id="inputSevere" min="1" max="95" step="0.5" value="12">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <div class="label-row">
+            <label for="inputAsymp">Asymptomatic %</label>
+            <span id="valAsymp" class="badge">35%</span>
+          </div>
+          <input type="range" id="inputAsymp" min="0" max="80" step="1" value="35">
+        </div>
+        <div class="field">
+          <div class="label-row">
+            <label for="inputResistance">Drug Resist. %</label>
+            <span id="valResistance" class="badge">0%</span>
+          </div>
+          <input type="range" id="inputResistance" min="0" max="90" step="1" value="0">
+        </div>
+      </div>
+
+      <div class="section-title">2. Origin Country &amp; Conditions</div>
+      <div class="field">
+        <label for="countryPreset">Index / Origin Country</label>
+        <select id="countryPreset"></select>
+      </div>
+
+      <label class="toggle-row">
+        <input type="checkbox" id="toggleMultiCountry" checked>
+        <span>Global Multi-Country Spread (20 nations)</span>
+      </label>
+
+      <label class="toggle-row">
+        <input type="checkbox" id="toggleOverride">
+        <span>Customize Country / Sanitary Conditions</span>
+      </label>
+
+      <div id="countryConditionControls" class="condition-box locked">
+        <div class="field">
+          <div class="label-row">
+            <label for="inputSanitation">Sanitation &amp; Clean Water %</label>
+            <span id="valSanitation" class="badge">98%</span>
+          </div>
+          <input type="range" id="inputSanitation" min="20" max="100" step="1" value="98">
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <div class="label-row">
+              <label for="inputCrowding">Crowding</label>
+              <span id="valCrowding" class="badge">0.85</span>
+            </div>
+            <input type="range" id="inputCrowding" min="0.6" max="1.8" step="0.05" value="0.85">
+          </div>
+          <div class="field">
+            <div class="label-row">
+              <label for="inputContact">Contact Rate</label>
+              <span id="valContact" class="badge">1.08</span>
+            </div>
+            <input type="range" id="inputContact" min="0.6" max="1.6" step="0.02" value="1.08">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <div class="label-row">
+              <label for="inputBeds">Beds / 1,000</label>
+              <span id="valBeds" class="badge">2.8</span>
+            </div>
+            <input type="range" id="inputBeds" min="0.2" max="15" step="0.1" value="2.8">
+          </div>
+          <div class="field">
+            <div class="label-row">
+              <label for="inputHealthcare">Healthcare Idx</label>
+              <span id="valHealthcare" class="badge">81</span>
+            </div>
+            <input type="range" id="inputHealthcare" min="25" max="98" step="1" value="81">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="inputClimate">Climate</label>
+            <select id="inputClimate">
+              <option value="temperate">Temperate</option>
+              <option value="tropical">Tropical</option>
+              <option value="arid">Arid</option>
+              <option value="continental">Continental</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="label-row">
+              <label for="inputTravel">Travel Hub</label>
+              <span id="valTravel" class="badge">0.96</span>
+            </div>
+            <input type="range" id="inputTravel" min="0.1" max="1.0" step="0.02" value="0.96">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="inputPopulation">Population</label>
+            <input type="number" id="inputPopulation" value="335000000" step="1000000">
+          </div>
+          <div class="field">
+            <label for="inputMedianAge">Median Age</label>
+            <input type="number" id="inputMedianAge" value="38.5" min="15" max="55" step="0.5">
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">3. Interventions &amp; Horizon</div>
+      <div class="grid-2">
+        <div class="field">
+          <div class="label-row">
+            <label for="inputVaccine">Vaccinated %</label>
+            <span id="valVaccine" class="badge">0%</span>
+          </div>
+          <input type="range" id="inputVaccine" min="0" max="95" step="1" value="0">
+        </div>
+        <div class="field">
+          <div class="label-row">
+            <label for="inputNpi">NPI / Masks %</label>
+            <span id="valNpi" class="badge">0%</span>
+          </div>
+          <input type="range" id="inputNpi" min="0" max="80" step="2" value="0">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <div class="label-row">
+            <label for="inputBorder">Border Curb %</label>
+            <span id="valBorder" class="badge">0%</span>
+          </div>
+          <input type="range" id="inputBorder" min="0" max="98" step="2" value="0">
+        </div>
+        <div class="field">
+          <label for="inputDays">Horizon (Days)</label>
+          <select id="inputDays">
+            <option value="90">90 Days</option>
+            <option value="180" selected>180 Days</option>
+            <option value="365">365 Days</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="inputInitial">Initial Infected Cases in Origin</label>
+        <input type="number" id="inputInitial" value="100" min="1" max="1000000" step="10">
+      </div>
+
+      <button id="btnRun" class="btn-primary">Run Simulation</button>
+    </aside>
+
+    <!-- Main Output Workspace -->
+    <main class="main-content">
+      <!-- 5 Summary Cards -->
+      <div class="metrics">
+        <div class="card card-red">
+          <span class="card-label">Peak Active Infections</span>
+          <div id="statPeak" class="card-val">--</div>
+          <span id="statPeakDay" class="card-sub">Calculating...</span>
+        </div>
+
+        <div class="card card-purple">
+          <span class="card-label">Total Fatalities</span>
+          <div id="statDeaths" class="card-val">--</div>
+          <span id="statCfr" class="card-sub">--</span>
+        </div>
+
+        <div class="card card-blue">
+          <span class="card-label">Attack Rate</span>
+          <div id="statAttack" class="card-val">--</div>
+          <span id="statTotalCases" class="card-sub">--</span>
+        </div>
+
+        <div class="card card-amber">
+          <span class="card-label">Geographic Spread</span>
+          <div id="statCountries" class="card-val">--</div>
+          <span id="statSpreadRisk" class="card-sub">--</span>
+        </div>
+
+        <div class="card card-green">
+          <span class="card-label">Cure / Control Horizon</span>
+          <div id="statCure" class="card-val">--</div>
+          <span id="statOverloadDays" class="card-sub">--</span>
+        </div>
+      </div>
+
+      <!-- Synchronized Timeline Scrubber -->
+      <div class="scrubber-panel">
+        <button id="btnPlay" class="btn-play" title="Play / Pause Timeline">▶</button>
+        <input type="range" id="scrubber" min="0" max="180" value="180">
+        <span id="scrubLabel" class="scrub-label">Day 180</span>
+        <select id="playSpeed" class="speed-select" title="Playback Speed">
+          <option value="45">1x</option>
+          <option value="20" selected>2x</option>
+          <option value="8">4x</option>
+        </select>
+      </div>
+
+      <!-- Interactive World Choropleth Map -->
+      <section class="panel map-box">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h3>Global Outbreak Timeline Map</h3>
+            <span id="mapDayStatus" class="pill">Day 180 · 0 countries active</span>
+          </div>
+          <div class="panel-controls">
+            <select id="mapMetric" class="btn-sm">
+              <option value="active_pct">Active Infection %</option>
+              <option value="cumulative_pct">Cumulative Attack %</option>
+              <option value="deaths">Fatalities</option>
+              <option value="overload">Healthcare Overload</option>
+            </select>
+            <button id="btnResetMap" class="btn-sm">Global View</button>
+          </div>
+        </div>
+
+        <div class="map-wrap">
+          <svg id="worldMapSvg" viewBox="0 0 1000 480" preserveAspectRatio="xMidYMid meet">
+            <g id="mapCountriesLayer"></g>
+            <g id="mapArcsLayer"></g>
+            <g id="mapMarkersLayer"></g>
+          </svg>
+          <div id="mapTooltip" class="tooltip"></div>
+          <div class="map-legend">
+            <span>Unreached</span>
+            <span class="grad-bar"></span>
+            <span id="mapLegendMax">High Burden</span>
+            <span class="legend-sep">|</span>
+            <span class="dot dot-origin"></span> Origin
+            <span class="dot dot-overload"></span> Bed Overload
+          </div>
+        </div>
+      </section>
+
+      <!-- SEIRD Curves Chart -->
+      <section class="panel chart-box">
+        <div class="chart-header">
+          <div class="panel-title-group">
+            <h3 id="chartFocusTitle">SEIRD Dynamics — Global Aggregate</h3>
+            <button id="btnClearFocus" class="btn-sm hidden">Reset to Global</button>
+          </div>
+          <div class="legend">
+            <span><span class="dot dot-s"></span>Susceptible</span>
+            <span><span class="dot dot-e"></span>Exposed</span>
+            <span><span class="dot dot-i"></span>Infected</span>
+            <span><span class="dot dot-r"></span>Recovered</span>
+            <span><span class="dot dot-d"></span>Deceased</span>
+            <span><span class="line-bed"></span>Bed Limit</span>
+            <button id="btnScale" class="btn-sm">Linear Scale</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="chartCanvas"></canvas>
+          <div id="tooltip" class="tooltip"></div>
+        </div>
+      </section>
+
+      <!-- Bottom Tabs: Rule-Based Comparison | Country Matrix | Manual Disease Lookup -->
+      <section class="panel tabs-panel">
+        <div class="tab-bar">
+          <button class="tab-btn active" data-tab="tabCompare">Rule-Based Disease Comparison &amp; Cure Lookup</button>
+          <button class="tab-btn" data-tab="tabCountries">Country Sanitary &amp; Impact Matrix</button>
+          <button class="tab-btn" data-tab="tabLookup">Manual Disease Lookup Library</button>
+        </div>
+
+        <!-- Tab 1: Comparison & Interventions -->
+        <div id="tabCompare" class="tab-content active">
+          <div class="analogue-grid">
+            <div class="analogue-card">
+              <span class="ana-label">Closest Overall Analogue</span>
+              <div id="anaOverallName" class="ana-val">--</div>
+              <span id="anaOverallPct" class="ana-sub">--</span>
+            </div>
+            <div class="analogue-card">
+              <span class="ana-label">Spreads Like</span>
+              <div id="anaSpreadName" class="ana-val">--</div>
+              <span id="anaSpreadSub" class="ana-sub">--</span>
+            </div>
+            <div class="analogue-card">
+              <span class="ana-label">Lethality Profile Like</span>
+              <div id="anaKillName" class="ana-val">--</div>
+              <span id="anaKillSub" class="ana-sub">--</span>
+            </div>
+            <div class="analogue-card">
+              <span class="ana-label">Stealth / Asymptomatic Like</span>
+              <div id="anaStealthName" class="ana-val">--</div>
+              <span id="anaStealthSub" class="ana-sub">--</span>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="sub-card">
+              <h4>Cure &amp; Countermeasure Timeline (Historical Analogue Lookup)</h4>
+              <p id="cureSummaryText" class="muted-copy">--</p>
+              <h4 class="mt-12">Rule-Based Prevention &amp; Readiness Notes</h4>
+              <ul id="interventionsList" class="rec-list"></ul>
+            </div>
+
+            <div class="sub-card">
+              <h4>Top 5 Closest Known Diseases</h4>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Disease</th>
+                      <th>Match</th>
+                      <th>R₀</th>
+                      <th>CFR %</th>
+                      <th>Cure Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="compareTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Country Sanitary & Impact Matrix -->
+        <div id="tabCountries" class="tab-content">
+          <div id="countryModifierBanner" class="modifier-banner"></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Country</th>
+                  <th>Arrival</th>
+                  <th>Spread Risk</th>
+                  <th>Sanitation</th>
+                  <th>Climate</th>
+                  <th>Beds/1k</th>
+                  <th>Eff. R₀</th>
+                  <th>Peak Infected</th>
+                  <th>Deaths</th>
+                  <th>Attack %</th>
+                  <th>Overload</th>
+                </tr>
+              </thead>
+              <tbody id="countriesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 3: Manual Disease Lookup Library -->
+        <div id="tabLookup" class="tab-content">
+          <div class="lookup-filters">
+            <input type="text" id="lookupSearch" placeholder="Search disease name, intervention, or clinical trait...">
+            <select id="lookupPathogen">
+              <option value="all">All Pathogens</option>
+              <option value="virus">Virus</option>
+              <option value="bacteria">Bacteria</option>
+              <option value="parasite">Parasite</option>
+            </select>
+            <select id="lookupTx">
+              <option value="all">All Transmission Modes</option>
+              <option value="airborne">Airborne</option>
+              <option value="droplet">Droplet</option>
+              <option value="waterborne">Waterborne</option>
+              <option value="vector_borne">Vector-borne</option>
+              <option value="bodily_fluids">Bodily Fluids</option>
+            </select>
+          </div>
+          <div id="lookupCardsGrid" class="lookup-grid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="index.js"></script>
+</body>
+</html>
