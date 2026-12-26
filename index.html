@@ -18,7 +18,7 @@
     <div id="engineStatus" class="status-badge">Connecting to C++ engine...</div>
   </header>
 
-  <div class="container">
+  <div class="Controls">
     <!-- Left Control Sidebar -->
     <aside class="sidebar">
       <div class="section-title">1. Disease Profile</div>
@@ -281,16 +281,16 @@
       <!-- Synchronized Timeline Scrubber -->
       <div class="scrubber-panel">
         <button id="btnPlay" class="btn-play" title="Play / Pause Timeline">▶</button>
-        <input type="range" id="scrubber" min="0" max="180" value="180">
+        <input type="range" id="scrubber" min="0" max="365" value="0">
         <span id="scrubLabel" class="scrub-label">Day 180</span>
         <select id="playSpeed" class="speed-select" title="Playback Speed">
-          <option value="45">1x</option>
-          <option value="20" selected>2x</option>
-          <option value="8">4x</option>
+          <option value="50">1x</option>
+          <option value="25" selected>2x</option>
+          <option value="10">4x</option>
         </select>
       </div>
 
-      <!-- Interactive World Choropleth Map -->
+      <!-- Map -->
       <section class="panel map-box">
         <div class="panel-header">
           <div class="panel-title-group">
@@ -334,7 +334,7 @@
             <button id="btnClearFocus" class="btn-sm hidden">Reset to Global</button>
           </div>
           <div class="legend">
-            <span><span class="dot dot-s"></span>Susceptible</span>
+            <span><span class="dot dot-s"></span>Healthy</span>
             <span><span class="dot dot-e"></span>Exposed</span>
             <span><span class="dot dot-i"></span>Infected</span>
             <span><span class="dot dot-r"></span>Recovered</span>
